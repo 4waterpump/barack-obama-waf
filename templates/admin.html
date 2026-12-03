@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BOWAF-0.15</title>
+</head>
+<body>
+    <h1>Barack Obama WAF - Control Panel 0.15</h1>
+    
+    <ul>
+        <li>Total Requests: {{ stats.total_requests }}</li>
+        <li>Blocked Requests: {{ stats.blocked_requests }}</li>
+        <li>Active Bans: {{ active_bans|length }}</li>
+    </ul>
+
+    <h2>Last 50 Requests</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>IP</th>
+                <th>Method</th>
+                <th>Path</th>
+                <th>User-Agent</th>
+                <th>Risk Score</th>
+                <th>Analysis / Verdict</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.time }}</td>
+                <td>{{ req.ip }}</td>
+                <td>{{ req.method }}</td>
+                <td>{{ req.path }}</td>
+                <td>{{ req.ua }}</td>
+                <td>{{ req.score }}</td>
+                <td>{{ req.prediction }}</td>
+                <td>{{ req.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No requests yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Ban IP</h2>
+    <form action="/_waf_admin/ban" method="post">
+        <input type="text" name="ip" placeholder="IP Address" required>
+        <input type="number" name="duration" value="3600" required>
+        <button type="submit">Ban</button>
+    </form>
+
+    {% if active_bans %}
+    <h2>Active Bans</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>IP</th>
+                <th>Remaining (sec)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ban in active_bans %}
+            <tr>
+                <td>{{ ban.ip }}</td>
+                <td>{{ ban.remaining }}</td>
+                <td>
+                    <form action="/_waf_admin/unban" method="post">
+                        <input type="hidden" name="ip" value="{{ ban.ip }}">
+                        <button type="submit">Unban</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</body>
+</html>
